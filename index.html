@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<body>
+Seguidores: <input type="file" id="file-input-seguidores" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span id="seguidoresCheck">Pendiente...</span><br />
+Seguidos: <input type="file" id="file-input-seguidos" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span id="seguidosCheck">Pendiente...</span><br />
+
+<input type="button" onclick="analyze();" value="Dale" />
+<div id="t"></div>
+<script>
+  let seguidores = [];
+  let siguiendo = [];
+
+const fileInput1 = document.getElementById("file-input-seguidores");
+fileInput1.addEventListener("change", handleSeguidores);
+
+const fileInput2 = document.getElementById("file-input-seguidos");
+fileInput2.addEventListener("change", handleSeguidos);
+
+let t1;
+let t2;
+
+function handleSeguidores(event){
+  let callback = function(t){console.log("fallback");t1=t;console.log(t1);parse(t1, true);g("seguidoresCheck").innerHTML="Cargado";};
+  handleFileSelection(event.target.files[0], callback);
+}
+
+function handleSeguidos(event){
+  let callback = function(t){console.log("fallback");t2=t;console.log(t2);parse(t2, false);g("seguidosCheck").innerHTML="Cargado";};
+  handleFileSelection(event.target.files[0], callback);
+}
+
+function handleFileSelection(file, fallback) {
+  //const file = event.target.files[0];
+  //textContent = ""; // Clear previous file content
+
+  // Validate file existence and type
+  if (!file) {
+    return;
+  }
+
+  if (!file.type.startsWith("text")) {
+    return;
+  }
+
+  // Read the file
+  const reader = new FileReader();
+  reader.onload = () => {
+    fallback(reader.result);
+    /*textContent = reader.result;
+    console.log("onload: " + textContent);*/
+  };
+  reader.onerror = () => {
+    
+  };
+  reader.readAsText(file);
+  
+  //console.log(textContent);
+}
+
+
+function g(id){return document.getElementById(id);}
+
+
+	function parse(t, type){
+		let lines = t.split("href=");
+    let users = [];
+    let uusers = [];
+    let i = 1;
+    
+    for(;i < lines.length;i++){
+      let item = lines[i].split('"');
+      users[i-1] = item[1];
+    }
+    
+    uusers = users.filter((item, index) => users.indexOf(item) === index)
+    
+    if(type){seguidores=uusers;}else{siguiendo=uusers;}
+    
+    console.log(uusers);
+	}
+
+  function analyze(){
+    //está en "seguidores" pero no en "siguiendo" --> Seguidores que no sigues
+    //está en "seguidores" y en "siguiendo" --> Mutual
+    //no está en "seguidores" pero sí en "siguiendo" --> Cuentas que sigues
+    let i = 0;
+    let count = 0;
+    
+    for(;i<siguiendo.length;i++){
+    //for(;i<100;i++){
+      if(existe(siguiendo[i])){
+        //document.getElementById('t').innerHTML += "<a href='instagram.com/"+siguiendo[i] + "'>"+siguiendo[i]+"</a> es un mutual <br />"
+        //console.log("instagram.com/" + siguiendo[i] + " es un mutual");
+      } else {
+        document.getElementById('t').innerHTML += "<a href='https://instagram.com/"+siguiendo[i] + "' target='_blank'>"+siguiendo[i]+"</a> no es un mutual <br />";
+        count++;
+        //console.log("instagram.com/"+siguiendo[i] + " hizo hit & run");
+      }
+    }
+    
+    document.getElementById('t').innerHTML += "Tienes " + count + " contactos con hit & run";
+  }
+  
+  function existe(toCheck){
+    let i = 0;
+    
+    for(;i<seguidores.length;i++){
+      if(seguidores[i] == toCheck){
+        return true;
+      }
+    }
+    
+    return false;
+  }
+</script>
+
+</body>
+</html>
